@@ -24,7 +24,7 @@ export const QUERIES = {
   errorSpikes: {
     name: 'cap6/app-error-spikes',
     groups: [CONFIG.logGroups.app],
-    lines: ['fields @timestamp, level, msg', 'filter level = "ERROR"', 'stats count(*) as errors by bin(1m)', 'sort bin(1m) desc'],
+    lines: ['fields @timestamp, level, msg', 'filter level = "ERROR"', 'stats count(*) as errors by bin(1m) as minute', 'sort minute desc'],
   },
   topErrors: {
     name: 'cap6/app-top-errors',
@@ -48,8 +48,8 @@ export const QUERIES = {
     lines: [
       'fields @timestamp, @message, @log',
       'filter @message like /"level": "ERROR"/ or @message like /Query_time/',
-      'stats count(*) as events by bin(1m), @log',
-      'sort bin(1m) desc',
+      'stats count(*) as events by bin(1m) as minute, @log',
+      'sort minute desc',
     ],
   },
   httpdStatus: {

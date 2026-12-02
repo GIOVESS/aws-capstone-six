@@ -13,8 +13,8 @@ See `docs/architecture.png`.
 ```
 fields @timestamp, level, msg
 | filter level = "ERROR"
-| stats count(*) as errors by bin(1m)
-| sort bin(1m) desc
+| stats count(*) as errors by bin(1m) as minute
+| sort minute desc
 ```
 
 Correlation query `cap6/errors-vs-slow-queries` counts app ERROR lines and RDS slow-query entries per minute across both log groups.
