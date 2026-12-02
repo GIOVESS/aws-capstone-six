@@ -21,11 +21,13 @@ Correlation query `cap6/errors-vs-slow-queries` counts app ERROR lines and RDS s
 
 ## 3. Alarm actions tested
 
-| Alarm | Trigger used | Action | Result |
+| Alarm | Trigger used | Action | Result (UTC, 2026-12-02) |
 |---|---|---|---|
-| cap6-app-error-count | `/api/error?n=3` burst | restart ECS, tag EC2, SNS | TO FILL |
-| cap6-alb-5xx-rate | `/api/error` and `/api/slow` 500s | tag EC2, SNS | TO FILL |
-| cap6-ecs-cpu-high | `/api/burn?seconds=50` parallel | restart ECS, SNS | TO FILL |
+| cap6-app-error-count | `/api/error?n=3` burst, 5 parallel x 40 rounds | restart ECS, tag EC2, SNS | ALARM 17:13:01, restart and tag Lambdas ran at 17:13:03 (2 s), OK 17:20:01 |
+| cap6-alb-5xx-rate | `/api/error` and `/api/slow` 500s | tag EC2, SNS | ALARM 17:15:06, tag Lambda ran 17:15:07, both web instances tagged `investigate=true`, OK 17:18:06 |
+| cap6-ecs-cpu-high | 8 parallel `/api/burn?seconds=50`, 5 rounds | restart ECS, SNS | ALARM 17:19:05, restart Lambda ran 17:19:06, tasks replaced and steady state 17:22:10, OK 17:20:05 |
+
+Error spike query result: 17:12 = 30 errors, 17:13 = 598, 17:14 = 83. Firehose delivered 45 objects to S3. X-Ray recorded the 500 faults on `/api/error` and a 50 s `/api/burn` trace. The dashboard shows all three alarms crossing their thresholds inside the window.
 
 Evidence: `docs/screenshots/` and the output of `scripts/evidence.sh`.
 
@@ -36,6 +38,8 @@ Evidence: `docs/screenshots/` and the output of `scripts/evidence.sh`.
 * Alarms with direct actions cannot fan out cleanly. Routing through EventBridge gave one pattern per alarm and independent targets.
 * Database Insights needs db.t3.medium or larger.
 * Restart remediation needs a guard against an in-flight deployment.
+* The first Insights query failed in production: `sort bin(1m)` is invalid, the binned field needs an alias (`bin(1m) as minute`). Test saved queries by running them, not only by deploying them.
+* The CPU alarm entered ALARM about 2 minutes after the burst ended because the 50 s requests were still draining; CloudWatch evaluates with a delay, so a restart can land after the cause has passed.
 
 ## 5. Improvements
 

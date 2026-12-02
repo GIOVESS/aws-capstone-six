@@ -58,7 +58,91 @@ cd lambdas && python -m pytest tests     # 5 remediation tests
 
 ## Evidence
 
-Screenshots go in `docs/screenshots/` (see `docs/REPORT.md` for observed results).
+Recorded run: 2026-12-02, failure window 17:12-17:22 UTC. Capture guide: [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md).
+
+**Dashboard Cap6-Observability, incident window 17:00-17:30 UTC**
+
+![Dashboard Cap6-Observability, incident window 17:00-17:30 UTC](docs/screenshots/01-dashboard-incident-window.png)
+
+**CloudWatch Alarms list with the three alarms**
+
+![CloudWatch Alarms list with the three alarms](docs/screenshots/02-alarms-list.png)
+
+**cap6-app-error-count History tab**
+
+![cap6-app-error-count History tab](docs/screenshots/03-alarm-history-error-count.png)
+
+**cap6-alb-5xx-rate History tab**
+
+![cap6-alb-5xx-rate History tab](docs/screenshots/04-alarm-history-alb-5xx.png)
+
+**cap6-ecs-cpu-high History tab**
+
+![cap6-ecs-cpu-high History tab](docs/screenshots/05-alarm-history-ecs-cpu.png)
+
+**EventBridge rules list**
+
+![EventBridge rules list](docs/screenshots/06-eventbridge-rules.png)
+
+**One ALARM rule: event pattern and targets**
+
+![One ALARM rule: event pattern and targets](docs/screenshots/07-eventbridge-rule-detail.png)
+
+**Restart Lambda log events**
+
+![Restart Lambda log events](docs/screenshots/08-lambda-restart-logs.png)
+
+**Tag Lambda log events**
+
+![Tag Lambda log events](docs/screenshots/09-lambda-tag-logs.png)
+
+**ECS service Events: tasks replaced**
+
+![ECS service Events: tasks replaced](docs/screenshots/10-ecs-service-events.png)
+
+**EC2 Tags tab with investigate=true**
+
+![EC2 Tags tab with investigate=true](docs/screenshots/11-ec2-investigate-tags.png)
+
+**X-Ray service map**
+
+![X-Ray service map](docs/screenshots/12-xray-trace-map.png)
+
+**X-Ray trace list filtered to faults on /api/error**
+
+![X-Ray trace list filtered to faults on /api/error](docs/screenshots/13-xray-trace-fault.png)
+
+**RDS Performance Insights Top SQL**
+
+![RDS Performance Insights Top SQL](docs/screenshots/14-rds-performance-insights.png)
+
+**RDS Enhanced Monitoring OS metrics**
+
+![RDS Enhanced Monitoring OS metrics](docs/screenshots/15-rds-enhanced-monitoring.png)
+
+**Saved query cap6/app-error-spikes result**
+
+![Saved query cap6/app-error-spikes result](docs/screenshots/16-logs-insights-error-spikes.png)
+
+**Saved queries list**
+
+![Saved queries list](docs/screenshots/17-logs-insights-saved-queries.png)
+
+**The five centralized log groups**
+
+![The five centralized log groups](docs/screenshots/18-log-groups.png)
+
+**S3 archive objects written by Firehose**
+
+![S3 archive objects written by Firehose](docs/screenshots/19-s3-firehose-archive.png)
+
+**CWAgent cpu, mem and disk metrics**
+
+![CWAgent cpu, mem and disk metrics](docs/screenshots/20-cwagent-metrics.png)
+
+**Alert email received**
+
+![Alert email received](docs/screenshots/21-sns-alert-email.png)
 
 ## Teardown
 
