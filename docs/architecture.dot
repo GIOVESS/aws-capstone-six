@@ -1,0 +1,29 @@
+digraph G {
+  rankdir=LR; fontname="Helvetica"; node [fontname="Helvetica", shape=box, style="rounded,filled", fillcolor="#f4f7f7", color="#0f766e"]; edge [color="#475569", fontsize=10, fontname="Helvetica"];
+  user [label="Users", shape=oval];
+  subgraph cluster_app { label="Workload (VPC, 2 AZ)"; style=dashed; color="#94a3b8";
+    alb [label="ALB\n/ -> web, /api/* -> app"];
+    web [label="EC2 ASG x2\nhttpd + CloudWatch Agent"];
+    app [label="ECS Fargate x2\nFlask + X-Ray daemon"];
+    rds [label="RDS MySQL\nslow log, PI, Enhanced Mon."];
+  }
+  subgraph cluster_obs { label="Observability"; style=dashed; color="#0f766e";
+    cwl [label="CloudWatch Logs\n5 log groups"];
+    cwm [label="CloudWatch Metrics\nCWAgent, ECS, ALB, RDS, Cap6/App"];
+    xray [label="X-Ray"];
+    fh [label="Firehose"]; s3 [label="S3 archive", shape=cylinder];
+    alarms [label="3 Alarms\nECS CPU, ALB 5xx %, ErrorCount"];
+    eb [label="EventBridge\nrules"];
+    lr [label="Lambda\nrestart ECS"]; lt [label="Lambda\ntag EC2"]; sns [label="SNS email"];
+    dash [label="Dashboard +\nsaved Insights queries", fillcolor="#fef3c7", color="#b45309"];
+  }
+  user -> alb; alb -> web; alb -> app; app -> rds;
+  web -> cwl [label="agent logs"]; web -> cwm [label="cpu/mem/disk"];
+  app -> cwl [label="awslogs"]; app -> xray [label="traces"]; rds -> cwl [label="error, slowquery"]; rds -> cwm;
+  cwl -> fh [label="subscription filters"]; fh -> s3;
+  cwl -> cwm [label="metric filter\nErrorCount"];
+  cwm -> alarms; alarms -> eb [label="state change"];
+  eb -> lr; eb -> lt; eb -> sns;
+  lr -> app [label="force new\ndeployment", style=dashed]; lt -> web [label="investigate=true", style=dashed];
+  cwm -> dash; cwl -> dash; alarms -> dash;
+}

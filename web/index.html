@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cap6 Shop</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; background: #0b1f24; color: #e8f1f2; }
+  header { padding: 1.2rem 1.5rem; background: #0f3a40; border-bottom: 3px solid #e0a526; }
+  main { max-width: 760px; margin: 1.5rem auto; padding: 0 1rem; }
+  .card { background: #123238; border-radius: 8px; padding: 1rem 1.2rem; margin-bottom: 1rem; }
+  table { width: 100%; border-collapse: collapse; }
+  td, th { text-align: left; padding: .35rem .2rem; border-bottom: 1px solid #1d4a52; }
+  button { background: #e0a526; border: 0; padding: .5rem .9rem; border-radius: 6px; font-weight: 600; cursor: pointer; }
+  small { color: #9db8bc; }
+</style>
+</head>
+<body>
+<header><strong>Cap6 Shop</strong> <small>served by web instance __INSTANCE_ID__ in __AZ__</small></header>
+<main>
+  <div class="card"><strong>App tier</strong> <span id="info">loading...</span></div>
+  <div class="card">
+    <strong>Products</strong>
+    <table id="products"><tr><td>loading...</td></tr></table>
+  </div>
+  <div class="card">
+    <button id="order">Place a test order</button> <span id="order-result"></span>
+  </div>
+</main>
+<script>
+async function j(url, opts) { const r = await fetch(url, opts); return r.json(); }
+j('/api/info').then(d => { document.getElementById('info').textContent = d.service + ' v' + d.version + ' on task ' + d.task; })
+  .catch(() => { document.getElementById('info').textContent = 'unreachable'; });
+j('/api/products').then(d => {
+  const t = document.getElementById('products');
+  t.innerHTML = '<tr><th>Name</th><th>Price</th></tr>' + d.products.map(p => '<tr><td>' + p.name + '</td><td>' + p.price + '</td></tr>').join('');
+}).catch(() => { document.getElementById('products').innerHTML = '<tr><td>app tier unavailable</td></tr>'; });
+document.getElementById('order').onclick = async () => {
+  const r = await fetch('/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ customer: 'demo', total: 19.99 }) });
+  document.getElementById('order-result').textContent = r.ok ? 'order saved' : 'failed (' + r.status + ')';
+};
+</script>
+</body>
+</html>
